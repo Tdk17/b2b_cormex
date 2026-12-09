@@ -142,7 +142,7 @@ class _PricesPageState extends State<PricesPage> {
             onChanged: (v) { if (v != null) setDialog(() => productId = v); }),
           const SizedBox(height: 12),
           TextField(controller: price, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Preço (R$)')),
+            decoration: const InputDecoration(labelText: 'Preço (R\$)')),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
