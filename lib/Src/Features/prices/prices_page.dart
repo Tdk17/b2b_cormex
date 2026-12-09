@@ -14,6 +14,8 @@ class _PricesPageState extends State<PricesPage> {
   List<Map<String, dynamic>> _tables = [];
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _terms = [];
+  int _sellerLimitBps = 0;
+  int _managerLimitBps = 0;
   bool _loading = true;
   String? _error;
   @override
@@ -29,7 +31,10 @@ class _PricesPageState extends State<PricesPage> {
       if (mounted) setState(() {
         _tables = ((responses[0]['data'] as Map)['items'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
         _products = ((responses[1]['data'] as Map)['items'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
-        _terms = (((responses[2]['data'] as Map)['paymentTerms']) as List? ?? []).whereType<Map<String, dynamic>>().toList();
+        final policy = responses[2]['data'] as Map<String, dynamic>;
+        _terms = ((policy['paymentTerms']) as List? ?? []).whereType<Map<String, dynamic>>().toList();
+        _sellerLimitBps = int.tryParse(policy['sellerMaxDiscountBps']?.toString() ?? '') ?? 0;
+        _managerLimitBps = int.tryParse(policy['managerMaxDiscountBps']?.toString() ?? '') ?? 0;
         _loading = false;
       });
     } on ApiFailure catch (e) {
@@ -95,7 +100,7 @@ class _PricesPageState extends State<PricesPage> {
     }
   }
 
-  int _policyBps(String key) => 0;
+  int _policyBps(String key) => key == 'sellerMaxDiscountBps' ? _sellerLimitBps : _managerLimitBps;
 
   String? _percentValidator(String? raw) {
     final value = double.tryParse((raw ?? '').replaceAll(',', '.'));
