@@ -124,9 +124,10 @@ class _LoginPageState extends State<LoginPage> {
                       : const Text('Entrar'),
                 ),
                 const SizedBox(height: 14),
-                const Text('A criação de contas é controlada pelo administrador.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.muted, fontSize: 12)),
+                TextButton(
+                  onPressed: _sending ? null : () => context.go('/signup'),
+                  child: const Text('Ainda não tem conta? Cadastre sua empresa'),
+                ),
               ],
             )),
           ),
