@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
-import '../../Core/api/endpoints.dart';
+import 'domain/auth_repository.dart';
 import '../../Core/auth/auth_session.dart';
 import '../../Core/http/http_manager.dart';
 import '../../Core/theme/app_theme.dart';
@@ -31,16 +31,11 @@ class _LoginPageState extends State<LoginPage> {
     if (!_formKey.currentState!.validate() || _sending) return;
     setState(() { _sending = true; _error = null; });
     try {
-      final result = await GetIt.I<HttpManager>().call(Endpoints.authLogin, {
-        'username': _username.text.trim(),
-        'password': _password.text,
-      });
-      final data = result['data'];
-      if (data is! Map<String, dynamic> || data['sessionToken'] is! String) {
-        throw const ApiFailure(code: 'INVALID_RESPONSE',
-            message: 'Resposta de autenticação inválida.');
-      }
-      AuthSession.token = data['sessionToken'] as String;
+      final account = await GetIt.I<AuthRepository>().login(
+        username: _username.text.trim(),
+        password: _password.text,
+      );
+      AuthSession.token = account.sessionToken;
       GetIt.I<HttpManager>().setSessionToken(AuthSession.token);
       if (mounted) context.go('/dashboard');
     } on ApiFailure catch (error) {
