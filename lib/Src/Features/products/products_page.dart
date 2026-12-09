@@ -22,8 +22,7 @@ class _ProductsPageState extends State<ProductsPage> {
     try {
       final result = await GetIt.I<HttpManager>().call(Endpoints.productsList);
       final data = result['data'] as Map<String, dynamic>;
-      final items = (data['items'] as List? ?? [])
-          .whereType<Map<String, dynamic>>().toList();
+      final items = (data['items'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
       if (mounted) setState(() { _items = items; _loading = false; });
     } on ApiFailure catch (e) {
       if (mounted) setState(() { _error = e.message; _loading = false; });
@@ -32,12 +31,58 @@ class _ProductsPageState extends State<ProductsPage> {
     }
   }
 
+  Future<void> _create() async {
+    final form = GlobalKey<FormState>();
+    final sku = TextEditingController();
+    final description = TextEditingController();
+    final unit = TextEditingController(text: 'UN');
+    final price = TextEditingController();
+    final accepted = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Novo produto'),
+      content: Form(key: form, child: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextFormField(controller: sku, decoration: const InputDecoration(labelText: 'SKU'),
+          validator: (v) => v == null || v.trim().isEmpty ? 'Informe o SKU.' : null),
+        const SizedBox(height: 12),
+        TextFormField(controller: description, decoration: const InputDecoration(labelText: 'Descrição'),
+          validator: (v) => v == null || v.trim().isEmpty ? 'Informe a descrição.' : null),
+        const SizedBox(height: 12),
+        TextFormField(controller: unit, decoration: const InputDecoration(labelText: 'Unidade')),
+        const SizedBox(height: 12),
+        TextFormField(controller: price, keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Preço base (R$)', helperText: 'Opcional; tabelas podem substituir este preço.')),
+      ]))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () { if (form.currentState!.validate()) Navigator.pop(ctx, true); },
+          child: const Text('Salvar')),
+      ],
+    ));
+    if (accepted != true) return;
+    final priceValue = double.tryParse(price.text.replaceAll(',', '.'));
+    final payload = <String, dynamic>{
+      'sku': sku.text.trim(), 'description': description.text.trim(),
+      'unit': unit.text.trim().isEmpty ? 'UN' : unit.text.trim(),
+      if (priceValue != null) 'listPriceCents': (priceValue * 100).round(),
+    };
+    try {
+      await GetIt.I<HttpManager>().call(Endpoints.productsCreate, payload);
+      await _load();
+    } on ApiFailure catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(24), children: [
-    const Text('Produtos', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.ink)),
-    const SizedBox(height: 4),
-    const Text('Catálogo ativo da empresa. Preços são resolvidos pelo servidor no orçamento.',
-      style: TextStyle(color: AppTheme.muted)),
+    Row(children: [
+      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Produtos', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppTheme.ink)),
+        SizedBox(height: 4),
+        Text('SKU único por empresa. O servidor resolve o preço aplicável ao orçamento.',
+          style: TextStyle(color: AppTheme.muted)),
+      ])),
+      FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add), label: const Text('Novo produto')),
+    ]),
     const SizedBox(height: 20),
     if (_loading) const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator()))
     else if (_error != null) Card(child: ListTile(
