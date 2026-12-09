@@ -49,7 +49,7 @@ class _ProductsPageState extends State<ProductsPage> {
         TextFormField(controller: unit, decoration: const InputDecoration(labelText: 'Unidade')),
         const SizedBox(height: 12),
         TextFormField(controller: price, keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Preço base (R$)', helperText: 'Opcional; tabelas podem substituir este preço.')),
+          decoration: const InputDecoration(labelText: 'Preço base (R\$)', helperText: 'Opcional; tabelas podem substituir este preço.')),
       ]))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
