@@ -36,9 +36,12 @@ class _OrdersPageState extends State<OrdersPage> {
       final responses = await Future.wait([
         GetIt.I<HttpManager>().call(Endpoints.customersList),
         GetIt.I<HttpManager>().call(Endpoints.productsList),
+        GetIt.I<HttpManager>().call(Endpoints.commercialPolicyGet),
       ]);
       final customers = (((responses[0]['data'] as Map)['items']) as List? ?? []).whereType<Map<String, dynamic>>().toList();
       final products = (((responses[1]['data'] as Map)['items']) as List? ?? []).whereType<Map<String, dynamic>>().toList();
+      final policy = responses[2]['data'] as Map<String, dynamic>;
+      final terms = ((policy['paymentTerms'] as List? ?? [])).whereType<Map<String, dynamic>>().toList();
       if (customers.isEmpty || products.isEmpty) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cadastre clientes e produtos antes de montar um pedido.')));
         return;
@@ -48,6 +51,7 @@ class _OrdersPageState extends State<OrdersPage> {
       final discount = TextEditingController(text: '0');
       String customerId = customers.first['id'].toString();
       String productId = products.first['id'].toString();
+      String? paymentTermId = terms.isNotEmpty ? terms.first['id']?.toString() : null;
       Map<String, dynamic>? quote;
       String? dialogError;
       bool busy = false;
@@ -63,6 +67,14 @@ class _OrdersPageState extends State<OrdersPage> {
               items: products.map((p) => DropdownMenuItem(value: p['id'].toString(), child: Text('${p['sku']} — ${p['description']}'))).toList(),
               onChanged: (v) { if (v != null) setDialog(() { productId = v; quote = null; }); }),
             const SizedBox(height: 12),
+            if (terms.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(value: paymentTermId,
+                decoration: const InputDecoration(labelText: 'Condição de pagamento'),
+                items: terms.map((t) => DropdownMenuItem(value: t['id'].toString(),
+                  child: Text('${t['label']} • ${t['days']} dias'))).toList(),
+                onChanged: (v) { if (v != null) setDialog(() { paymentTermId = v; quote = null; }); }),
+            ],
             Row(children: [
               Expanded(child: TextFormField(controller: quantity, keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Quantidade'),
@@ -91,6 +103,7 @@ class _OrdersPageState extends State<OrdersPage> {
               try {
                 final result = await GetIt.I<HttpManager>().call(Endpoints.quotePreview, {
                   'customerId': customerId,
+                  if (paymentTermId != null) 'paymentTermId': paymentTermId,
                   'items': [{'productId': productId, 'quantity': int.parse(quantity.text), 'discountBps': bps}],
                 });
                 setDialog(() { quote = result['data'] as Map<String, dynamic>; busy = false; });
@@ -101,6 +114,7 @@ class _OrdersPageState extends State<OrdersPage> {
               try {
                 await GetIt.I<HttpManager>().call(Endpoints.orderCreate, {
                   'customerId': customerId,
+                  if (paymentTermId != null) 'paymentTermId': paymentTermId,
                   'items': [{'productId': productId, 'quantity': int.parse(quantity.text),
                     'discountBps': (double.parse(discount.text.replaceAll(',', '.')) * 100).round()}],
                   'status': 'quote',
