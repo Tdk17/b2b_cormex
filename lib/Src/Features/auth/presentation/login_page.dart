@@ -35,6 +35,7 @@ class _LoginPageState extends State<LoginPage> {
     );
     if (account == null) return;
     AuthSession.token = account.sessionToken;
+    await AuthSession.persist();
     GetIt.I<HttpManager>().setSessionToken(account.sessionToken);
     if (mounted) context.go('/dashboard');
   }
