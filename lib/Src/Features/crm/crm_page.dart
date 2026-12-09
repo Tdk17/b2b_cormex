@@ -76,7 +76,7 @@ class _CrmPageState extends State<CrmPage> {
             onChanged: (v) { if (v != null) setDialog(() => stageId = v); }),
           const SizedBox(height: 12),
           TextFormField(controller: value, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Valor estimado (R$)')),
+            decoration: const InputDecoration(labelText: 'Valor estimado (R\$)')),
         ]))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
