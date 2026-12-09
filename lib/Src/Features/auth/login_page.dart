@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import '../../Core/api/endpoints.dart';
+import '../../Core/auth/auth_session.dart';
 import '../../Core/http/http_manager.dart';
 import '../../Core/theme/app_theme.dart';
 
@@ -39,7 +40,8 @@ class _LoginPageState extends State<LoginPage> {
         throw const ApiFailure(code: 'INVALID_RESPONSE',
             message: 'Resposta de autenticação inválida.');
       }
-      GetIt.I<HttpManager>().setSessionToken(data['sessionToken'] as String);
+      AuthSession.token = data['sessionToken'] as String;
+      GetIt.I<HttpManager>().setSessionToken(AuthSession.token);
       if (mounted) context.go('/dashboard');
     } on ApiFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
