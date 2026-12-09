@@ -1,12 +1,34 @@
 abstract final class Endpoints {
   static const authLogin = 'v1-auth-login';
   static const authMe = 'v1-auth-me';
+  static const teamList = 'v1-team-list';
+  static const teamAddMember = 'v1-team-add-member';
   static const customersList = 'v1-customers-list';
   static const customersCreate = 'v1-customers-create';
+  static const customersUpdate = 'v1-customers-update';
+  static const customersGet = 'v1-customers-get';
+  static const customerAssignSeller = 'v1-customers-assign-seller';
   static const productsList = 'v1-products-list';
+  static const productsCreate = 'v1-products-create';
+  static const productsUpdate = 'v1-products-update';
+  static const priceTablesList = 'v1-price-tables-list';
+  static const priceTablesCreate = 'v1-price-tables-create';
+  static const priceItemsSet = 'v1-price-items-set';
+  static const commercialPolicySet = 'v1-commercial-policy-set';
   static const quotePreview = 'v1-quotes-preview';
   static const ordersList = 'v1-orders-list';
   static const orderCreate = 'v1-orders-create';
+  static const orderUpdateDraft = 'v1-orders-update-draft';
   static const orderConfirm = 'v1-orders-confirm';
   static const orderCancel = 'v1-orders-cancel';
+  static const crmPipelineList = 'v1-crm-pipeline-list';
+  static const crmPipelineInitialize = 'v1-crm-pipeline-initialize';
+  static const opportunitiesList = 'v1-crm-opportunities-list';
+  static const opportunityCreate = 'v1-crm-opportunity-create';
+  static const opportunityMove = 'v1-crm-opportunity-move';
+  static const activityCreate = 'v1-crm-activity-create';
+  static const dashboardMetrics = 'v1-dashboard-metrics';
+  static const importCustomersCsv = 'v1-import-customers-csv';
+  static const importProductsCsv = 'v1-import-products-csv';
+  static const exportOrdersCsv = 'v1-export-orders-csv';
 }
