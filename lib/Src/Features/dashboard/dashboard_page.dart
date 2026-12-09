@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../Core/theme/app_theme.dart';
+import '../customers/customers_page.dart';
+import '../products/products_page.dart';
+import '../orders/orders_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.section});
@@ -29,9 +32,13 @@ class DashboardPage extends StatelessWidget {
         if (wide) SizedBox(width: 248, child: _Sidebar(section: section)),
         Expanded(child: Column(children: [
           _Topbar(title: _title),
-          Expanded(child: section == 'dashboard'
-              ? const _Overview()
-              : _ModuleLanding(title: _title, section: section)),
+          Expanded(child: switch (section) {
+            'dashboard' => const _Overview(),
+            'customers' => const CustomersPage(),
+            'products' => const ProductsPage(),
+            'orders' => const OrdersPage(),
+            _ => _ModuleLanding(title: _title, section: section),
+          }),
         ])),
       ]),
     );
