@@ -30,7 +30,11 @@ jobs:
         run: flutter pub get
 
       - name: Build web app
-        run: flutter build web --release --base-href "/b2b_cormex/"
+        run: >-
+          flutter build web --release --base-href "/b2b_cormex/"
+          --dart-define=APP_ENV=production
+          --dart-define=PARSE_SERVER_URL="${{ vars.PARSE_SERVER_URL }}"
+          --dart-define=PARSE_APPLICATION_ID="${{ vars.PARSE_APPLICATION_ID }}"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
