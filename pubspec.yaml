@@ -1,0 +1,19 @@
+name: cormex_b2b
+description: Aplicativo web responsivo de vendas B2B da Genesys.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.8.0
+  get_it: ^8.0.3
+  go_router: ^15.1.2
+  signals_flutter: ^6.0.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
