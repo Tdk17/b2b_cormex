@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
-import '../domain/auth_repository.dart';
+import 'package:signals_flutter/signals_flutter.dart';
+import 'controllers/auth_controller.dart';
 import '../../../Core/auth/auth_session.dart';
 import '../../../Core/http/http_manager.dart';
 import '../../../Core/theme/app_theme.dart';
@@ -14,11 +15,10 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final _controller = GetIt.I<AuthController>();
   final _formKey = GlobalKey<FormState>();
   final _username = TextEditingController();
   final _password = TextEditingController();
-  bool _sending = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -28,23 +28,15 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate() || _sending) return;
-    setState(() { _sending = true; _error = null; });
-    try {
-      final account = await GetIt.I<AuthRepository>().login(
-        username: _username.text.trim(),
-        password: _password.text,
-      );
-      AuthSession.token = account.sessionToken;
-      GetIt.I<HttpManager>().setSessionToken(AuthSession.token);
-      if (mounted) context.go('/dashboard');
-    } on ApiFailure catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Não foi possível conectar ao servidor.');
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+    if (!_formKey.currentState!.validate() || _controller.isSubmitting.value) return;
+    final account = await _controller.login(
+      username: _username.text.trim(),
+      password: _password.text,
+    );
+    if (account == null) return;
+    AuthSession.token = account.sessionToken;
+    GetIt.I<HttpManager>().setSessionToken(account.sessionToken);
+    if (mounted) context.go('/dashboard');
   }
 
   @override
@@ -102,27 +94,33 @@ class _LoginPageState extends State<LoginPage> {
                       ? 'Informe sua senha.' : null,
                   onFieldSubmitted: (_) => _login(),
                 ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
+                Watch((context) {
+                  final error = _controller.error.value;
+                  if (error == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(error, style: const TextStyle(color: Colors.red)),
+                  );
+                }),
                 const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _sending ? null : _login,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: AppTheme.blue,
-                  ),
-                  child: _sending
-                      ? const SizedBox(width: 20, height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                Watch((context) {
+                  final sending = _controller.isSubmitting.value;
+                  return FilledButton(
+                    onPressed: sending ? null : _login,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      backgroundColor: AppTheme.blue,
+                    ),
+                    child: sending
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Text('Entrar'),
-                ),
+                  );
+                }),
                 const SizedBox(height: 14),
-                TextButton(
-                  onPressed: _sending ? null : () => context.go('/signup'),
+                Watch((context) => TextButton(
+                  onPressed: _controller.isSubmitting.value ? null : () => context.go('/signup'),
                   child: const Text('Ainda não tem conta? Cadastre sua empresa'),
-                ),
+                )),
               ],
             )),
           ),
