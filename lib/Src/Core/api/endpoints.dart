@@ -1,4 +1,5 @@
 abstract final class Endpoints {
+  static const authLogin = 'v1-auth-login';
   static const authMe = 'v1-auth-me';
   static const customersList = 'v1-customers-list';
   static const customersCreate = 'v1-customers-create';
