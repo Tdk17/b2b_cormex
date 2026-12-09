@@ -28,4 +28,4 @@ O app segue `Src/App`, `Src/Core`, `Src/Features` e `Src/Shared`. Transporte, en
 
 ## Backend e publicação
 
-O código do Parse, contratos, proposta de esquema e passos de publicação estão em [b2b_cormex_banco](https://github.com/Tdk17/b2b_cormex_banco). Configure apps Parse isolados para dev, QA e produção. O deploy do site ocorre pelo workflow do GitHub Pages após o build web.
+O código do Parse, contratos, proposta de esquema e passos de publicação estão em [b2b_cormex_banco](https://github.com/Tdk17/b2b_cormex_banco). Configure apps Parse isolados para dev, QA e produção. O deploy do site ocorre pelo workflow do GitHub Pages após o build web. Para conectar o app, configure as variáveis de Actions `PARSE_SERVER_URL` e `PARSE_APPLICATION_ID` no repositório e execute o workflow novamente; sem elas, a interface abre, mas não consegue autenticar nem gravar dados.
