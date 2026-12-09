@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:get_it/get_it.dart';
+import '../../Core/http/http_manager.dart';
 import '../../Core/theme/app_theme.dart';
+import '../../Core/auth/auth_session.dart';
 import '../customers/customers_page.dart';
 import '../products/products_page.dart';
 import '../orders/orders_page.dart';
@@ -124,6 +127,15 @@ class _Topbar extends StatelessWidget {
       Expanded(child: Text(title, style: const TextStyle(color: AppTheme.ink,
           fontSize: 18, fontWeight: FontWeight.w700))),
       IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded)),
+      IconButton(
+        tooltip: 'Sair',
+        onPressed: () {
+          AuthSession.clear();
+          GetIt.I<HttpManager>().setSessionToken(null);
+          context.go('/login');
+        },
+        icon: const Icon(Icons.logout_rounded),
+      ),
       const SizedBox(width: 8),
       const CircleAvatar(radius: 17, backgroundColor: Color(0xFFEAF0FC),
         child: Icon(Icons.person, size: 18, color: AppTheme.blue)),
