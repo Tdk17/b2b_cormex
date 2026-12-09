@@ -22,7 +22,6 @@ class DashboardPage extends StatelessWidget {
     _NavItem('Clientes', 'customers', Icons.business_outlined),
     _NavItem('Produtos', 'products', Icons.inventory_2_outlined),
     _NavItem('Pedidos', 'orders', Icons.receipt_long_outlined),
-    _NavItem('CRM', 'crm', Icons.account_tree_outlined),
     _NavItem('Preços', 'prices', Icons.price_change_outlined),
     _NavItem('Equipe', 'team', Icons.groups_outlined),
     _NavItem('CRM', 'crm', Icons.account_tree_outlined),
