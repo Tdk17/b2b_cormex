@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "development",
+  "PARSE_SERVER_URL": "https://parseapi.back4app.com",
+  "PARSE_APPLICATION_ID": "configure-seu-application-id"
+}
