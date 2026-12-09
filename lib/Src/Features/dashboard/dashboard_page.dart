@@ -7,6 +7,11 @@ import '../../Core/auth/auth_session.dart';
 import '../customers/customers_page.dart';
 import '../products/products_page.dart';
 import '../orders/orders_page.dart';
+import '../team/team_page.dart';
+import '../prices/prices_page.dart';
+import '../crm/crm_page.dart';
+import '../indicators/indicators_page.dart';
+import '../data_transfer/data_transfer_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.section});
@@ -18,12 +23,18 @@ class DashboardPage extends StatelessWidget {
     _NavItem('Produtos', 'products', Icons.inventory_2_outlined),
     _NavItem('Pedidos', 'orders', Icons.receipt_long_outlined),
     _NavItem('CRM', 'crm', Icons.account_tree_outlined),
+    _NavItem('Preços', 'prices', Icons.price_change_outlined),
+    _NavItem('Equipe', 'team', Icons.groups_outlined),
+    _NavItem('CRM', 'crm', Icons.account_tree_outlined),
     _NavItem('Indicadores', 'indicators', Icons.insights_outlined),
+    _NavItem('Importar / Exportar', 'data_transfer', Icons.swap_vert_rounded),
   ];
 
   String get _title => switch (section) {
     'customers' => 'Clientes', 'products' => 'Produtos', 'orders' => 'Pedidos',
-    'crm' => 'CRM e oportunidades', 'indicators' => 'Indicadores', _ => 'Visão geral',
+    'prices' => 'Preços e condições', 'team' => 'Equipe e acesso',
+    'data_transfer' => 'Importação e exportação', 'crm' => 'CRM e oportunidades',
+    'indicators' => 'Indicadores', _ => 'Visão geral',
   };
 
   @override
@@ -40,6 +51,11 @@ class DashboardPage extends StatelessWidget {
             'customers' => const CustomersPage(),
             'products' => const ProductsPage(),
             'orders' => const OrdersPage(),
+            'prices' => const PricesPage(),
+            'team' => const TeamPage(),
+            'crm' => const CrmPage(),
+            'indicators' => const IndicatorsPage(),
+            'data_transfer' => const DataTransferPage(),
             _ => _ModuleLanding(title: _title, section: section),
           }),
         ])),
