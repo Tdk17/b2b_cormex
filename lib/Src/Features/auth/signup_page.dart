@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
-import '../../Core/api/endpoints.dart';
+import 'domain/auth_repository.dart';
 import '../../Core/http/http_manager.dart';
 import '../../Core/theme/app_theme.dart';
 
@@ -34,12 +34,12 @@ class _SignupPageState extends State<SignupPage> {
     if (!_formKey.currentState!.validate() || _sending) return;
     setState(() { _sending = true; _error = null; });
     try {
-      await GetIt.I<HttpManager>().call(Endpoints.authSignup, {
-        'name': _name.text.trim(),
-        'companyName': _company.text.trim(),
-        'email': _email.text.trim(),
-        'password': _password.text,
-      });
+      await GetIt.I<AuthRepository>().signup(
+        name: _name.text.trim(),
+        companyName: _company.text.trim(),
+        email: _email.text.trim(),
+        password: _password.text,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Empresa cadastrada. Entre com seu e-mail e senha.')),
