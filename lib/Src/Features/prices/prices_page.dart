@@ -13,6 +13,7 @@ class PricesPage extends StatefulWidget {
 class _PricesPageState extends State<PricesPage> {
   List<Map<String, dynamic>> _tables = [];
   List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _terms = [];
   bool _loading = true;
   String? _error;
   @override
@@ -23,10 +24,12 @@ class _PricesPageState extends State<PricesPage> {
       final responses = await Future.wait([
         GetIt.I<HttpManager>().call(Endpoints.priceTablesList),
         GetIt.I<HttpManager>().call(Endpoints.productsList),
+        GetIt.I<HttpManager>().call(Endpoints.commercialPolicyGet),
       ]);
       if (mounted) setState(() {
         _tables = ((responses[0]['data'] as Map)['items'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
         _products = ((responses[1]['data'] as Map)['items'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
+        _terms = (((responses[2]['data'] as Map)['paymentTerms']) as List? ?? []).whereType<Map<String, dynamic>>().toList();
         _loading = false;
       });
     } on ApiFailure catch (e) {
@@ -35,6 +38,70 @@ class _PricesPageState extends State<PricesPage> {
       if (mounted) setState(() { _error = 'Não foi possível carregar preços e catálogo.'; _loading = false; });
     }
   }
+  Future<void> _editPolicy() async {
+    final seller = TextEditingController(text: (_policyBps('sellerMaxDiscountBps') / 100).toString());
+    final manager = TextEditingController(text: (_policyBps('managerMaxDiscountBps') / 100).toString());
+    final termName = TextEditingController();
+    final termDays = TextEditingController(text: '0');
+    final form = GlobalKey<FormState>();
+    final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Política comercial'),
+      content: Form(key: form, child: SizedBox(width: 460, child: SingleChildScrollView(child: Column(
+        mainAxisSize: MainAxisSize.min, children: [
+          TextFormField(controller: seller, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Limite de desconto do vendedor (%)'),
+            validator: _percentValidator),
+          const SizedBox(height: 12),
+          TextFormField(controller: manager, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Limite de desconto do gerente (%)'),
+            validator: _percentValidator),
+          const SizedBox(height: 16),
+          const Align(alignment: Alignment.centerLeft, child: Text('Adicionar condição de pagamento')),
+          const SizedBox(height: 8),
+          TextField(controller: termName, decoration: const InputDecoration(labelText: 'Nome (ex.: à vista, 28 dias)')),
+          const SizedBox(height: 10),
+          TextField(controller: termDays, keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Prazo em dias')),
+          if (_terms.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Align(alignment: Alignment.centerLeft, child: Text('Condições ativas')),
+            for (final term in _terms) ListTile(dense: true, title: Text(term['label'].toString()),
+              trailing: Text('${term['days']} dias')),
+          ],
+        ],
+      )))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        FilledButton(onPressed: () { if (form.currentState!.validate()) Navigator.pop(ctx, true); },
+          child: const Text('Salvar política')),
+      ],
+    ));
+    if (saved != true) return;
+    final terms = [..._terms];
+    if (termName.text.trim().isNotEmpty) {
+      final days = int.tryParse(termDays.text) ?? 0;
+      terms.add({'id': 'term-${DateTime.now().microsecondsSinceEpoch}',
+        'label': termName.text.trim(), 'days': days, 'active': true});
+    }
+    try {
+      await GetIt.I<HttpManager>().call(Endpoints.commercialPolicySet, {
+        'sellerMaxDiscountBps': (double.parse(seller.text.replaceAll(',', '.')) * 100).round(),
+        'managerMaxDiscountBps': (double.parse(manager.text.replaceAll(',', '.')) * 100).round(),
+        'paymentTerms': terms,
+      });
+      await _load();
+    } on ApiFailure catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
+  int _policyBps(String key) => 0;
+
+  String? _percentValidator(String? raw) {
+    final value = double.tryParse((raw ?? '').replaceAll(',', '.'));
+    return value == null || value < 0 || value > 100 ? 'Informe um valor entre 0 e 100%.' : null;
+  }
+
   Future<void> _createTable() async {
     final name = TextEditingController();
     final save = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
@@ -101,6 +168,8 @@ class _PricesPageState extends State<PricesPage> {
         SizedBox(height: 4), Text('O preço da tabela do cliente prevalece sobre o preço base.',
           style: TextStyle(color: AppTheme.muted)),
       ])),
+      OutlinedButton.icon(onPressed: _editPolicy, icon: const Icon(Icons.rule_outlined), label: const Text('Política')),
+      const SizedBox(width: 8),
       OutlinedButton.icon(onPressed: _createTable, icon: const Icon(Icons.table_chart_outlined), label: const Text('Nova tabela')),
       const SizedBox(width: 8),
       FilledButton.icon(onPressed: _setPrice, icon: const Icon(Icons.price_change_outlined), label: const Text('Definir preço')),
