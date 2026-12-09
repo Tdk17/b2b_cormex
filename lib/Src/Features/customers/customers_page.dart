@@ -98,7 +98,7 @@ class _CustomersPageState extends State<CustomersPage> {
               Expanded(child: TextField(controller: postalCode, decoration: const InputDecoration(labelText: 'CEP'))),
             ]),
           ],
-        ))),
+        )))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(onPressed: () { if (form.currentState!.validate()) Navigator.pop(ctx, true); },
