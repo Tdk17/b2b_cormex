@@ -1,13 +1,31 @@
 # CormeX B2B
 
-Aplicação web responsiva de vendas B2B da Genesys, construída em Flutter. A fundação segue separação por camadas e consome Cloud Functions versionadas do Parse.
+Aplicação web responsiva em Flutter para operação de vendas B2B. O front consome Cloud Functions versionadas do Parse/Back4App; toda autorização e cálculo comercial devem ser repetidos no servidor.
 
-## Início
+## Como executar
 
 1. Instale Flutter stable.
-2. Copie config/dev.example.json para config/dev.json e configure a URL e o Application ID do Parse de desenvolvimento. Esses valores ficam no bundle; nunca coloque Master Key ou segredos nesse arquivo.
-3. Execute flutter pub get e flutter run -d chrome --dart-define-from-file=config/dev.json.
+2. Copie `config/dev.example.json` para `config/dev.json` e configure URL e Application ID do Parse de desenvolvimento.
+3. Execute `flutter pub get` e `flutter run -d chrome --dart-define-from-file=config/dev.json`.
 
-O primeiro fluxo inclui login controlado pelo backend, navegação responsiva e listagens conectadas de clientes, produtos e pedidos. O token fica em memória nesta etapa; ao recarregar a página será necessário entrar novamente. O cadastro de cliente e os contratos de pedido dependem das classes e dos índices configurados no Back4App, descritos no repositório b2b_cormex_banco.
+Nunca coloque Master Key nem segredos de integração em arquivos Flutter.
 
-CRM, indicadores conectados, edição/confirmacão de pedido, importação CSV, integração ERP e persistência da sessão serão implementados em incrementos seguintes. As telas de CRM e indicadores ainda não apresentam dados reais.
+## Fluxos do piloto implementados
+
+- Cadastro inicial de empresa e proprietário, login e saída.
+- Clientes, contatos, endereços, carteira e histórico.
+- Produtos e preços por tabela, políticas de desconto e condições de pagamento.
+- Orçamentos com vários produtos, simulação no servidor, confirmação e cancelamento.
+- CRM básico com funil, oportunidades, atividades e indicadores.
+- Importação CSV de clientes/produtos com erros por linha e exportação de pedidos.
+- Equipe e papéis.
+
+O proprietário cria a conta da empresa. Vendedores entram por convite do administrador, com usuário já existente no Parse. A loja B2B para compradores finais não faz parte deste piloto.
+
+## Organização
+
+O app segue `Src/App`, `Src/Core`, `Src/Features` e `Src/Shared`. Transporte, endpoints, configuração, tema, autenticação e registro de dependências ficam em Core. Cada módulo tem sua tela em `Features/<módulo>/presentation`; a autenticação também separa os contratos de domínio e o repositório remoto em `domain` e `data`. As camadas de domínio, dados e controllers dos outros módulos devem permanecer como padrão de evolução para retirar regras e chamadas HTTP das páginas.
+
+## Backend e publicação
+
+O código do Parse, contratos, proposta de esquema e passos de publicação estão em [b2b_cormex_banco](https://github.com/Tdk17/b2b_cormex_banco). Configure apps Parse isolados para dev, QA e produção. O deploy do site ocorre pelo workflow do GitHub Pages após o build web.
