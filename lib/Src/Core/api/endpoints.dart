@@ -14,6 +14,7 @@ abstract final class Endpoints {
   static const priceTablesList = 'v1-price-tables-list';
   static const priceTablesCreate = 'v1-price-tables-create';
   static const priceItemsSet = 'v1-price-items-set';
+  static const commercialPolicyGet = 'v1-commercial-policy-get';
   static const commercialPolicySet = 'v1-commercial-policy-set';
   static const quotePreview = 'v1-quotes-preview';
   static const ordersList = 'v1-orders-list';
