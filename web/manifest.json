@@ -1,0 +1,9 @@
+{
+  "name": "CormeX B2B",
+  "short_name": "CormeX",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F6FA",
+  "theme_color": "#0B1425",
+  "description": "Gestão comercial B2B."
+}
