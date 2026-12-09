@@ -144,8 +144,8 @@ class _Topbar extends StatelessWidget {
       IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded)),
       IconButton(
         tooltip: 'Sair',
-        onPressed: () {
-          AuthSession.clear();
+        onPressed: () async {
+          await AuthSession.clear();
           GetIt.I<HttpManager>().setSessionToken(null);
           context.go('/login');
         },
